@@ -19,12 +19,22 @@ app.get('/', function (req, res) {
   res.sendFile(__dirname + '/views/index.html');
 });
 
-// your first API endpoint...
-app.get('/api/hello', function (req, res) {
-  res.json({ greeting: 'hello API' });
+app.get("/api/whoami", function (req, res) {
+  res.json({
+    ipaddress:
+      req.headers["x-forwarded-for"]?.split(",")[0] ||
+      req.socket.remoteAddress,
+
+    language: req.headers["accept-language"],
+
+    software: req.headers["user-agent"]
+  });
 });
 
-// listen for requests :)
-var listener = app.listen(process.env.PORT || 3000, function () {
-  console.log('Your app is listening on port ' + listener.address().port);
-});
+module.exports = app;
+
+if (require.main === module) {
+  var listener = app.listen(process.env.PORT || 3000, function () {
+    console.log("Listening on port " + listener.address().port);
+  });
+}
